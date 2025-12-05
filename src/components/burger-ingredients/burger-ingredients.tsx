@@ -4,13 +4,10 @@ import { useInView } from 'react-intersection-observer';
 import { TTabMode } from '@utils-types';
 import { BurgerIngredientsUI } from '../ui/burger-ingredients';
 
-import { useDispatch, useSelector } from '../../services/store';
+import { useSelector } from '../../services/store';
 import { getIngredients } from '../../services/selectors/ingredientsSelectors';
-import { fetchIngredients } from '../../services/slices/ingredientsSlice';
 
 export const BurgerIngredients: FC = () => {
-  const dispatch = useDispatch();
-
   const ingredients = useSelector(getIngredients);
 
   const buns = useMemo(
@@ -27,10 +24,6 @@ export const BurgerIngredients: FC = () => {
     () => ingredients.filter((ingredient) => ingredient.type === 'sauce'),
     [ingredients]
   );
-
-  useEffect(() => {
-    dispatch(fetchIngredients());
-  }, [dispatch]);
 
   const [currentTab, setCurrentTab] = useState<TTabMode>('bun');
   const titleBunRef = useRef<HTMLHeadingElement>(null);

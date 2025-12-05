@@ -23,6 +23,7 @@ import { OrderInfo } from '@components';
 
 import { AppHeader } from '@components';
 import { Modal } from '@components';
+import { Preloader } from '@ui';
 
 import { useDispatch, useSelector } from '../../services/store';
 import { getUser, userActions } from '../../services/slices/userSlice';
@@ -31,6 +32,7 @@ import {
   getUser as getUserSelector
 } from '../../services/selectors/userSelectors';
 import { getCookie } from '../../utils/cookie';
+import { fetchIngredients } from '../../services/slices/ingredientsSlice';
 
 import '../../index.css';
 import styles from './app.module.css';
@@ -41,7 +43,7 @@ const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
   const location = useLocation();
 
   if (!isAuthChecked) {
-    return null;
+    return <Preloader />;
   }
 
   return user ? (
@@ -69,6 +71,10 @@ const AppRoutes = () => {
     ?.background;
   const navigate = useNavigate();
   const isAuthChecked = useSelector(getIsAuthChecked);
+
+  useEffect(() => {
+    dispatch(fetchIngredients());
+  }, [dispatch]);
 
   useEffect(() => {
     if (!isAuthChecked) {
@@ -160,7 +166,7 @@ const AppRoutes = () => {
           <Route
             path='/ingredients/:id'
             element={
-              <Modal title='' onClose={onClose}>
+              <Modal title='Детали ингредиента' onClose={onClose}>
                 <IngredientDetails />
               </Modal>
             }
