@@ -47,6 +47,14 @@ describe('Страница конструктора бургера', () => {
     cy.contains('Краторная булка N-200i').click();
     cy.contains('Детали ингредиента').should('exist');
     cy.contains('Краторная булка N-200i').should('exist');
+    cy.get('#modals').should('exist');
+    cy.get('#modals')
+      .find('button[type="button"]')
+      .first()
+      .find('svg')
+      .click({ force: true });
+    cy.url({ timeout: 3000 }).should('eq', 'http://localhost:4000/');
+    cy.contains('Детали ингредиента', { timeout: 2000 }).should('not.exist');
   });
 
   it('должен закрывать модальное окно ингредиента при клике на кнопку закрытия', () => {
@@ -70,6 +78,10 @@ describe('Страница конструктора бургера', () => {
     );
 
     cy.setCookie('accessToken', 'Bearer test-access-token');
+    cy.window().then((win) => {
+      win.localStorage.setItem('accessToken', 'Bearer test-access-token');
+      win.localStorage.setItem('refreshToken', 'test-refresh-token');
+    });
     cy.visit('/');
     cy.wait('@getIngredients', { timeout: 10000 });
     cy.wait('@getUser', { timeout: 10000 });
